@@ -1,112 +1,173 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// app/(tabs)/explore.tsx
+import { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TextInput, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+// Sample data ng mga taong online
+const ONLINE_PEOPLE = [
+  { id: '1', name: 'Doc Calvin Placio', role: 'Cardiologist', activeNow: true },
+  { id: '2', name: 'Doc Harrold Chaps', role: 'Pediatrician', activeNow: true },
+  { id: '3', name: 'Doc Oliver', role: 'General Physician', activeNow: true },
+  { id: '4', name: 'Dr. Maria Santos', role: 'Dermatologist', activeNow: true },
+  { id: '5', name: 'Dr. Arnel Mendoza', role: 'Neurologist', activeNow: true },
+];
 
-export default function TabTwoScreen() {
+export default function ExploreScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Sinasala ang listahan base sa pangalan o role ng doctor
+  const filteredPeople = ONLINE_PEOPLE.filter((person) =>
+    person.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    person.role.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      {/* Search Bar Container */}
+      <View style={styles.searchContainer}>
+        <View style={styles.searchBar}>
+          <Ionicons name="search-outline" size={18} color="#8e8e93" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search people or specialization"
+            placeholderTextColor="#8e8e93"
+            value={searchQuery}
+            onChangeText={(text) => setSearchQuery(text)}
+            clearButtonMode="while-editing"
+          />
+        </View>
+      </View>
+
+      {/* Header Title para sa Online Section */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Active Now ({filteredPeople.length})</Text>
+      </View>
+
+      {/* Listahan ng mga Tao */}
+      <FlatList
+        data={filteredPeople}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => (
+          <Pressable style={styles.personRow} onPress={() => { /* Dito ilalagay ang action pag kinlik niyo */ }}>
+            {/* Avatar Container na may Green Active Badge */}
+            <View style={styles.avatarContainer}>
+              <View style={styles.avatar} />
+              <View style={styles.activeBadge} />
+            </View>
+
+            {/* Impormasyon ng Tao */}
+            <View style={styles.infoContainer}>
+              <Text style={styles.nameText}>{item.name}</Text>
+              <Text style={styles.roleText}>{item.role}</Text>
+            </View>
+
+            {/* Chat Icon Shortcut */}
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color="#007aff" />
+          </Pressable>
+        )}
+        // Kakantahin ito kapag walang nahanap na pangalan
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No online users found for "{searchQuery}"</Text>
+          </View>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
   },
-  titleContainer: {
+  // Search Bar Styles
+  searchContainer: {
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    backgroundColor: '#fff',
+  },
+  searchBar: {
     flexDirection: 'row',
-    gap: 8,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
+  },
+  // Section Header
+  sectionHeader: {
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#8e8e93',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  // List and Rows
+  listContent: {
+    paddingHorizontal: 15,
+  },
+  personRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#f0f0f0',
+  },
+  avatarContainer: {
+    position: 'relative',
+    marginRight: 15,
+  },
+  avatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: '#ccc',
+  },
+  activeBadge: {
+    position: 'absolute',
+    bottom: 2,
+    right: 2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#4cd964', // iOS Green indicator
+    borderWidth: 2,
+    borderColor: '#fff', // Para may puting outline hiwalay sa avatar
+  },
+  infoContainer: {
+    flex: 1,
+  },
+  nameText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+  },
+  roleText: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 2,
+  },
+  // Empty State
+  emptyContainer: {
+    alignItems: 'center',
+    marginTop: 40,
+  },
+  emptyText: {
+    color: '#8e8e93',
+    fontSize: 16,
   },
 });

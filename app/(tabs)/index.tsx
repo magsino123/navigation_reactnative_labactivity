@@ -1,98 +1,151 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+// app/(tabs)/index.tsx
+import { useState } from 'react'; // 1. Inimport ang useState para sa search text
+import { View, Text, StyleSheet, FlatList, Pressable, TextInput } from 'react-native'; // 2. Idinagdag ang TextInput
 import { Link } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons'; // Idinagdag para sa search icon
 
-export default function HomeScreen() {
+// Updated MOCK_CHATS kasama ang totoong preview ng huling mensahe (last message)
+const MOCK_CHATS = [
+  { 
+    id: '1', 
+    name: 'Doc Calvin Placio', 
+    message: 'Ayan, mas mabuti para mabilis natin ma-finalize...' 
+  },
+  { 
+    id: '2', 
+    name: 'Doc Harrold Chaps', 
+    message: 'Sige, i-send mo na lang sa email ko yung draft.' 
+  },
+  { 
+    id: '3', 
+    name: 'Doc Oliver', 
+    message: 'Naka-leave ako bukas, sa Huwebes na natin ituloy.' 
+  },
+];
+
+export default function ChatsScreen() {
+  // Dito itatabi ang tine-type ng user sa search bar
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Sinasala ang mga chat base sa pangalan ng tao
+  const filteredChats = MOCK_CHATS.filter((chat) =>
+    chat.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      {/* Messenger-like Search Bar */}
+      <View style={styles.searchContainer}>
+        <View style={styles.searchBar}>
+          <Ionicons name="search-outline" size={18} color="#8e8e93" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search"
+            placeholderTextColor="#8e8e93"
+            value={searchQuery}
+            onChangeText={(text) => setSearchQuery(text)} // Binabago ang state kapag nag-type
+            clearButtonMode="while-editing" // Para sa iOS (may lalabas na 'X' para pang-clear)
+          />
+        </View>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View>
+        <Text>
+          Message List
+        </Text>
+      </View>
+
+      {/* FlatList - filteredChats na ang gagamiting data imbes na MOCK_CHATS */}
+      <FlatList
+        data={filteredChats}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <Link href={`/chat?name=${encodeURIComponent(item.name)}`} asChild>
+            <Pressable style={styles.chatItem}>
+              <View style={styles.avatar} />
+              <View>
+                <Text style={styles.name}>{item.name}</Text>
+                <Text style={styles.message}>{item.message}</Text>
+              </View>
+            </Pressable>
+          </Link>
+        )}
+        // Lalabas ito kapag walang nahanap na tugma sa sinearch mo
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No results found for "{searchQuery}"</Text>
+          </View>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: '#fff'
+  },
+
+  // Mga styles para sa Search Bar gaya ng sa Messenger
+  searchContainer: {
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    backgroundColor: '#fff',
+  },
+  searchBar: {
     flexDirection: 'row',
+    backgroundColor: '#f0f0f0', // Light gray background tulad ng iOS Messenger
+    borderRadius: 20, // Rounded borders
+    paddingHorizontal: 12,
     alignItems: 'center',
-    gap: 8,
+    height: 40,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  searchIcon: {
+    marginRight: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#000',
   },
+
+  // Chat Item Styles
+  chatItem: {
+    flexDirection: 'row',
+    padding: 15,
+    alignItems: 'center',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#f0f0f0'
+  },
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#ccc',
+    marginRight: 15
+  },
+  messageContent: {
+    flex: 1, // Para hindi lumagpas ang mahabang text sa screen
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: 'bold'
+  },
+  message: {
+    color: '#666',
+    marginTop: 2,
+    fontSize: 14,
+  },
+
+  // Empty state styles
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    marginTop: 40
+  },
+  emptyText: {
+    color: '#8e8e93',
+    fontSize: 16
+  }
 });
